@@ -1,98 +1,90 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import { StyleSheet, View, SafeAreaView, Text } from 'react-native';
+import NotesList, { Note } from '../../components/NotesList';
+import ModalNotes from '../../components/ModalNotes';
+import CustomButton from '../../components/CustomButton';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+export default function NotesApp() {
+  const [notes, setNotes] = useState<Note[]>([]);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [textNote, setTextNote] = useState('');
 
-export default function HomeScreen() {
+  const addNoteHandler = () => {
+    if (textNote.trim().length === 0) return;
+
+    const newNote: Note = {
+      id: Math.random().toString(),
+      text: textNote,
+      done: false
+    };
+
+    setNotes(currentNotes => [...currentNotes, newNote]);
+    setTextNote('');
+    setModalVisible(false);
+  };
+
+  const deleteNoteHandler = (id: string) => {
+    setNotes(currentNotes => currentNotes.filter(note => note.id !== id));
+  };
+
+  const toggleNoteHandler = (id: string) => {
+    setNotes(currentNotes =>
+      currentNotes.map(note =>
+        note.id === id ? { ...note, done: !note.done } : note
+      )
+    );
+  };
+
+  const startAddNoteHandler = () => {
+    setModalVisible(true);
+  };
+
+  const endAddNoteHandler = () => {
+    setModalVisible(false);
+    setTextNote('');
+  };
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
+    <SafeAreaView style={styles.screen}>
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>Мої нотатки</Text>
+        <CustomButton
+          title="+ Додати замітку"
+          onPress={startAddNoteHandler}
         />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+      </View>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      <NotesList
+        notes={notes}
+        onDelete={deleteNoteHandler}
+        onToggle={toggleNoteHandler}
+      />
+
+      <ModalNotes
+        visible={modalVisible}
+        onClose={endAddNoteHandler}
+        textNote={textNote}
+        setTextNote={setTextNote}
+        onAddNote={addNoteHandler}
+      />
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  screen: {
+    flex: 1,
+    padding: 20,
+    backgroundColor: '#E8EAED',
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  header: {
+    marginBottom: 20,
+    marginTop: 30,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  headerTitle: {
+    fontSize: 28,
+    fontWeight: 'bold',
+    marginBottom: 10,
+    color: '#333',
   },
 });
